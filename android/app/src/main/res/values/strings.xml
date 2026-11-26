@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KillSwitch</string>
+    <string name="title_installed_apps">Add Installed App</string>
+    <string name="accessibility_service_label">KillSwitch App Blocker</string>
+    <string name="accessibility_service_desc">Detects watched apps entering the foreground and returns Home when their daily time budget is exhausted.</string>
+    <string name="channel_monitor_name">Background Monitoring</string>
+    <string name="channel_monitor_desc">Keeps KillSwitch tracking app budgets in the background.</string>
+    <string name="channel_alerts_name">Budget Warnings &amp; Enforcement</string>
+    <string name="channel_alerts_desc">Notifies when an app approaches or exhausts its daily budget.</string>
+    <string name="notif_monitor_title">KillSwitch Active</string>
+    <string name="action_self_kill_switch">KILL SWITCH (STOP APP)</string>
+    <string name="nav_watchlist">Watchlist</string>
+    <string name="nav_report">Weekly Report</string>
+    <string name="nav_violations">Violations</string>
+</resources>

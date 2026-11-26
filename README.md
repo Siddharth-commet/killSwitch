@@ -12,9 +12,10 @@ Desktop application time-budget tracker and process enforcer built in Java using
 - **DAO Layer** (`com.killswitch.dao`): `ApplicationDao`, `RuleDao`, `UsageSessionDao`, `ViolationDao` and JDBC implementations.
 - **Process Layer** (`com.killswitch.process`):
   - `JavaProcessHandleScanner` scans `ProcessHandle.allProcesses()`.
+  - `WindowsInstalledAppDiscovery` discovers installed Windows apps from Start Menu shortcuts, Registry `Uninstall` keys, and `App Paths` so you can add apps to the watchlist even when they aren't running.
   - `JavaProcessTerminator` invokes `ProcessHandle.destroy()`, awaits `onExit()` for the configured grace period, and falls back to `destroyForcibly()` (optionally terminating `descendants()`).
 - **Service Layer** (`com.killswitch.service`): `RuleService`, `UsageTrackerService`, `EnforcementService`, `ReportService`, `MonitorCoordinator`.
-- **Desktop UI** (`com.killswitch.ui`): Swing dashboard (`MainFrame`), rule editor (`AppRuleDialog`), live running-process picker (`RunningProcessesDialog`), and `SystemTray` integration (`TrayManager`).
+- **Desktop UI** (`com.killswitch.ui`): Swing dashboard (`MainFrame`), rule editor (`AppRuleDialog`), installed Windows apps browser (`InstalledAppsDialog`), live running-process picker (`RunningProcessesDialog`), and `SystemTray` integration (`TrayManager`).
 
 ## Build, Test, and Run
 

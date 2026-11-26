@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ks_navy">#182235</color>
+    <color name="ks_navy_dark">#101827</color>
+    <color name="ks_red">#DC2626</color>
+    <color name="ks_red_soft">#FEE2E2</color>
+    <color name="ks_green">#15803D</color>
+    <color name="ks_green_soft">#DCFCE7</color>
+    <color name="ks_amber">#B45309</color>
+    <color name="ks_amber_soft">#FEF3C7</color>
+    <color name="ks_blue">#1D4ED8</color>
+    <color name="ks_blue_soft">#DBEAFE</color>
+    <color name="ks_gray">#475569</color>
+    <color name="ks_gray_soft">#F1F5F9</color>
+    <color name="ks_surface">#F8FAFC</color>
+    <color name="ks_white">#FFFFFF</color>
+</resources>

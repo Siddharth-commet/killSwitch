@@ -9,10 +9,12 @@ import com.killswitch.dao.RuleDao;
 import com.killswitch.dao.UsageSessionDao;
 import com.killswitch.dao.ViolationDao;
 import com.killswitch.db.DatabaseManager;
+import com.killswitch.process.InstalledAppDiscovery;
 import com.killswitch.process.JavaProcessHandleScanner;
 import com.killswitch.process.JavaProcessTerminator;
 import com.killswitch.process.ProcessScanner;
 import com.killswitch.process.ProcessTerminator;
+import com.killswitch.process.WindowsInstalledAppDiscovery;
 import com.killswitch.service.EnforcementService;
 import com.killswitch.service.MonitorCoordinator;
 import com.killswitch.service.ReportService;
@@ -70,6 +72,7 @@ public final class App {
 
         ProcessScanner processScanner = new JavaProcessHandleScanner();
         ProcessTerminator processTerminator = new JavaProcessTerminator();
+        InstalledAppDiscovery installedAppDiscovery = new WindowsInstalledAppDiscovery();
         DesktopNotificationService notificationService = new DesktopNotificationService();
 
         RuleService ruleService = new RuleService(applicationDao, ruleDao, clock);
@@ -150,6 +153,7 @@ public final class App {
                     violationDao,
                     processScanner,
                     processTerminator,
+                    installedAppDiscovery,
                     coordinator,
                     notificationService,
                     trayManager,

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KillSwitch" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ks_navy</item>
+        <item name="colorOnPrimary">@color/ks_white</item>
+        <item name="colorSecondary">@color/ks_red</item>
+        <item name="android:statusBarColor">@color/ks_navy_dark</item>
+        <item name="android:windowBackground">@color/ks_surface</item>
+    </style>
+
+    <style name="Theme.KillSwitch.Overlay" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/ks_navy_dark</item>
+        <item name="android:statusBarColor">@color/ks_navy_dark</item>
+    </style>
+</resources>

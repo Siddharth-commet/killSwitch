@@ -8,6 +8,8 @@ import com.killswitch.model.Violation;
 import com.killswitch.model.ViolationAction;
 import com.killswitch.model.WeeklyAppSummary;
 import com.killswitch.model.WeeklyReport;
+import com.killswitch.process.InstalledApp;
+import com.killswitch.process.InstalledAppDiscovery;
 import com.killswitch.process.ProcessScanner;
 import com.killswitch.process.ProcessTerminator;
 import com.killswitch.process.TerminationResult;
@@ -70,9 +72,11 @@ public class MainFrame extends JFrame implements MonitorCoordinator.Listener, De
     private final ViolationDao violationDao;
     private final ProcessScanner processScanner;
     private final ProcessTerminator processTerminator;
+    private final InstalledAppDiscovery installedAppDiscovery;
     private final MonitorCoordinator coordinator;
     private final TrayManager trayManager;
     private final Runnable onExitCallback;
+    private List<InstalledApp> installedAppsCache;
 
     private final JLabel statusBadge = new JLabel("MONITORING ACTIVE");
     private final JButton pauseResumeBtn = new JButton("Pause");
@@ -101,6 +105,7 @@ public class MainFrame extends JFrame implements MonitorCoordinator.Listener, De
             ViolationDao violationDao,
             ProcessScanner processScanner,
             ProcessTerminator processTerminator,
+            InstalledAppDiscovery installedAppDiscovery,
             MonitorCoordinator coordinator,
             DesktopNotificationService notificationService,
             TrayManager trayManager,
@@ -112,6 +117,7 @@ public class MainFrame extends JFrame implements MonitorCoordinator.Listener, De
         this.violationDao = violationDao;
         this.processScanner = processScanner;
         this.processTerminator = processTerminator;
+        this.installedAppDiscovery = installedAppDiscovery;
         this.coordinator = coordinator;
         this.trayManager = trayManager;
         this.onExitCallback = onExitCallback;
@@ -228,18 +234,21 @@ public class MainFrame extends JFrame implements MonitorCoordinator.Listener, De
         panel.setBorder(BorderFactory.createEmptyBorder(8, 4, 4, 4));
 
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        JButton addBtn = new JButton("+ Add App Rule");
+        JButton addInstalledBtn = new JButton("+ Add Installed App...");
+        JButton addBtn = new JButton("+ Add Custom Rule");
         JButton editBtn = new JButton("Edit Selected");
         JButton toggleBtn = new JButton("Enable / Disable");
         JButton deleteBtn = new JButton("Delete");
         JButton closeNowBtn = new JButton("Close Process Now");
 
+        addInstalledBtn.addActionListener(e -> onAddFromInstalledApps());
         addBtn.addActionListener(e -> onAddRule());
         editBtn.addActionListener(e -> onEditSelectedRule());
         toggleBtn.addActionListener(e -> onToggleSelectedRule());
         deleteBtn.addActionListener(e -> onDeleteSelectedRule());
         closeNowBtn.addActionListener(e -> onManualTerminateSelected());
 
+        toolbar.add(addInstalledBtn);
         toolbar.add(addBtn);
         toolbar.add(editBtn);
         toolbar.add(toggleBtn);
@@ -394,8 +403,45 @@ public class MainFrame extends JFrame implements MonitorCoordinator.Listener, De
         trayManager.updatePausedState(next);
     }
 
+    private void onAddFromInstalledApps() {
+        InstalledAppsDialog picker = new InstalledAppsDialog(
+                this, installedAppDiscovery, ruleService, installedAppsCache
+        );
+        InstalledApp picked = picker.showAndGetSelection();
+        if (!picker.getDiscoveredApps().isEmpty()) {
+            installedAppsCache = picker.getDiscoveredApps();
+        }
+        if (picked == null) {
+            return;
+        }
+        AppRuleDialog dialog = new AppRuleDialog(
+                this,
+                ruleService,
+                processScanner,
+                installedAppDiscovery,
+                () -> installedAppsCache,
+                cache -> installedAppsCache = cache,
+                null,
+                picked
+        );
+        if (dialog.showAndSave()) {
+            coordinator.refreshStatusesOnly();
+            refreshWeeklyReport();
+            refreshViolationsTab();
+        }
+    }
+
     private void onAddRule() {
-        AppRuleDialog dialog = new AppRuleDialog(this, ruleService, processScanner, null);
+        AppRuleDialog dialog = new AppRuleDialog(
+                this,
+                ruleService,
+                processScanner,
+                installedAppDiscovery,
+                () -> installedAppsCache,
+                cache -> installedAppsCache = cache,
+                null,
+                null
+        );
         if (dialog.showAndSave()) {
             coordinator.refreshStatusesOnly();
             refreshWeeklyReport();
@@ -410,7 +456,16 @@ public class MainFrame extends JFrame implements MonitorCoordinator.Listener, De
             return;
         }
         RuleService.AppWithRule item = new RuleService.AppWithRule(selected.application(), selected.rule());
-        AppRuleDialog dialog = new AppRuleDialog(this, ruleService, processScanner, item);
+        AppRuleDialog dialog = new AppRuleDialog(
+                this,
+                ruleService,
+                processScanner,
+                installedAppDiscovery,
+                () -> installedAppsCache,
+                cache -> installedAppsCache = cache,
+                item,
+                null
+        );
         if (dialog.showAndSave()) {
             coordinator.refreshStatusesOnly();
             refreshWeeklyReport();

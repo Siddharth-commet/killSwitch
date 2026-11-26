@@ -1,5 +1,7 @@
 package com.killswitch.ui;
 
+import com.killswitch.process.InstalledApp;
+import com.killswitch.process.InstalledAppDiscovery;
 import com.killswitch.process.ProcessScanner;
 import com.killswitch.service.RuleService;
 
@@ -19,6 +21,9 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Window;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Dialog for creating or editing a tracked application and its daily budget rule.
@@ -39,7 +44,11 @@ public class AppRuleDialog extends JDialog {
             Window owner,
             RuleService ruleService,
             ProcessScanner processScanner,
-            RuleService.AppWithRule existing
+            InstalledAppDiscovery installedAppDiscovery,
+            Supplier<List<InstalledApp>> cacheSupplier,
+            Consumer<List<InstalledApp>> cacheUpdater,
+            RuleService.AppWithRule existing,
+            InstalledApp prefilledInstalledApp
     ) {
         super(owner, existing == null ? "Add Application Rule" : "Edit Application Rule", ModalityType.APPLICATION_MODAL);
         setLayout(new BorderLayout(10, 10));
@@ -68,8 +77,30 @@ public class AppRuleDialog extends JDialog {
         form.add(new JLabel("Process Name:"), gbc);
         JPanel processPanel = new JPanel(new BorderLayout(6, 0));
         processPanel.add(processNameField, BorderLayout.CENTER);
-        JButton pickBtn = new JButton("Pick Running...");
-        pickBtn.addActionListener(e -> {
+
+        JPanel pickButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
+        if (installedAppDiscovery != null) {
+            JButton browseInstalledBtn = new JButton("Browse Installed...");
+            browseInstalledBtn.addActionListener(e -> {
+                InstalledAppsDialog picker = new InstalledAppsDialog(
+                        this,
+                        installedAppDiscovery,
+                        ruleService,
+                        cacheSupplier != null ? cacheSupplier.get() : null
+                );
+                InstalledApp picked = picker.showAndGetSelection();
+                if (cacheUpdater != null && !picker.getDiscoveredApps().isEmpty()) {
+                    cacheUpdater.accept(picker.getDiscoveredApps());
+                }
+                if (picked != null) {
+                    applyInstalledApp(picked);
+                }
+            });
+            pickButtons.add(browseInstalledBtn);
+        }
+
+        JButton pickRunningBtn = new JButton("Pick Running...");
+        pickRunningBtn.addActionListener(e -> {
             RunningProcessesDialog picker = new RunningProcessesDialog(this, processScanner, ruleService);
             RuleService.RunningProcessSummary picked = picker.showAndGetSelection();
             if (picked != null) {
@@ -82,7 +113,9 @@ public class AppRuleDialog extends JDialog {
                 }
             }
         });
-        processPanel.add(pickBtn, BorderLayout.EAST);
+        pickButtons.add(pickRunningBtn);
+        processPanel.add(pickButtons, BorderLayout.EAST);
+
         gbc.gridx = 1;
         gbc.weightx = 1;
         form.add(processPanel, gbc);
@@ -151,6 +184,8 @@ public class AppRuleDialog extends JDialog {
             graceSecondsSpinner.setValue(existing.rule().gracePeriodSeconds());
             killDescendantsCheck.setSelected(existing.rule().killDescendants());
             enabledCheck.setSelected(existing.rule().enabled());
+        } else if (prefilledInstalledApp != null) {
+            applyInstalledApp(prefilledInstalledApp);
         }
 
         add(form, BorderLayout.CENTER);
@@ -167,6 +202,14 @@ public class AppRuleDialog extends JDialog {
         pack();
         setResizable(false);
         setLocationRelativeTo(owner);
+    }
+
+    private void applyInstalledApp(InstalledApp app) {
+        displayNameField.setText(app.displayName());
+        processNameField.setText(app.executableName());
+        if (app.executablePath() != null && !app.executablePath().isBlank()) {
+            pathHintField.setText(app.executablePath());
+        }
     }
 
     public boolean showAndSave() {
